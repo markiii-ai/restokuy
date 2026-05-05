@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestoKuy - Promo & Diskon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .step-transition { transition: all 0.4s ease-in-out; }
+        .hidden-step { display: none; opacity: 0; transform: translateY(10px); }
+        .purple-gradient { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%); }
+        .category-pill.active { background-color: #7c3aed; color: white; border-color: #7c3aed; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .payment-card { transition: all 0.2s; border: 2px solid transparent; }
+        .payment-card.selected { border-color: #7c3aed; background-color: #f5f3ff; }
+        .img-container { width: 100%; height: 110px; overflow: hidden; border-radius: 16px; margin-bottom: 8px; background: #f3f4f6; position: relative; }
+        .img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .discount-badge { position: absolute; top: 8px; left: 8px; background: #ef4444; color: white; font-size: 8px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <div id="app" class="max-w-md mx-auto bg-white min-h-screen shadow-2xl relative overflow-hidden flex flex-col border-x border-gray-100">
+        
+        <!-- Header -->
+        <header id="main-header" class="purple-gradient p-6 text-white text-center rounded-b-[2.5rem] shadow-xl flex-shrink-0 z-50">
+            <h1 class="text-2xl font-extrabold tracking-tighter uppercase italic">RestoKuy</h1>
+            <p class="text-[9px] mt-1 font-light tracking-[0.3em] opacity-80 uppercase">Nikmati Kelezatan Tiada Tara</p>
+        </header>
+
+        <!-- Container Utama -->
+        <div class="flex-grow overflow-y-auto pb-40">
+            
+            <!-- STEP 1: Dashboard & Input Nomor Meja -->
+            <div id="step-1" class="p-6 step-transition">
+                <!-- Promo Slider (Static for UI) -->
+                <div class="bg-orange-100 border-2 border-orange-200 p-4 rounded-3xl mb-8 flex items-center shadow-sm">
+                    <div class="bg-orange-500 text-white p-3 rounded-2xl mr-4 shadow-lg">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-black text-orange-600 uppercase">Promo Minggu Ini</p>
+                        <p class="text-xs font-bold text-gray-700">Gunakan kode <span class="bg-white px-2 py-0.5 rounded border border-orange-300 text-orange-600">HEMAT20</span></p>
+                        <p class="text-[9px] text-orange-500">Diskon 20% khusus hari ini!</p>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6">
+                    <div class="bg-purple-50 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-inner">
+                        <i class="fas fa-utensils text-3xl text-purple-600"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">Selamat Datang!</h2>
+                    <p class="text-gray-400 text-xs mb-8">Masukkan nomor meja untuk memulai</p>
+                    <input type="number" id="input-meja" placeholder="0" 
+                        class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-purple-500 text-center text-4xl font-black text-purple-700 mb-8 transition-all">
+                    <button onclick="goToStep(2)" class="w-full purple-gradient text-white font-bold py-4 rounded-2xl shadow-lg uppercase tracking-widest text-sm transition-all">
+                        Pilih Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Daftar Menu -->
+            <div id="step-2" class="hidden-step step-transition">
+                <div class="p-4 sticky top-0 bg-white/95 backdrop-blur-md z-40 border-b border-gray-50">
+                    <div class="flex space-x-2 overflow-x-auto no-scrollbar">
+                        <button onclick="filterMenu('paket')" class="category-pill active whitespace-nowrap px-5 py-2 rounded-full text-[10px] font-black border border-gray-200 transition-all uppercase">🔥 Paket Hemat</button>
+                        <button onclick="filterMenu('seafood')" class="category-pill whitespace-nowrap px-5 py-2 rounded-full text-[10px] font-black border border-gray-200 transition-all uppercase">🦀 Seafood</button>
+                        <button onclick="filterMenu('makanan')" class="category-pill whitespace-nowrap px-5 py-2 rounded-full text-[10px] font-black border border-gray-200 transition-all uppercase">🍗 Nusantara</button>
+                        <button onclick="filterMenu('minuman')" class="category-pill whitespace-nowrap px-5 py-2 rounded-full text-[10px] font-black border border-gray-200 transition-all uppercase">🍹 Minuman</button>
+                    </div>
+                </div>
+
+                <div class="px-4 mt-4 space-y-6">
+                    <!-- KATEGORI: PAKET -->
+                    <div id="section-paket" class="menu-section">
+                        <div class="grid gap-4">
+                            <div class="bg-white p-3 rounded-3xl border-2 border-purple-50 shadow-sm relative flex items-center">
+                                <span class="absolute top-0 right-0 bg-red-500 text-white text-[8px] px-2 py-1 rounded-bl-lg font-bold">SALE 15%</span>
+                                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&q=80&w=300" class="w-20 h-20 rounded-2xl object-cover" alt="[Paket Seafood Tumpah]">
+                                <div class="ml-4 flex-grow">
+                                    <h4 class="font-bold text-gray-800 text-xs">Paket Seafood Tumpah</h4>
+                                    <p class="text-[9px] text-gray-400 italic">Udang + Jagung + Es Teh</p>
+                                    <div class="flex items-center gap-2">
+                                        <p class="text-purple-600 font-black text-xs mt-1">Rp 45.000</p>
+                                        <p class="text-gray-300 line-through text-[9px] mt-1">Rp 52.000</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-center bg-gray-50 rounded-xl p-1">
+                                    <button onclick="updateQty('p_seafood', 1)" class="text-purple-600 p-1"><i class="fas fa-plus-circle"></i></button>
+                                    <span id="qty-p_seafood" class="text-xs font-bold">0</span>
+                                    <button onclick="updateQty('p_seafood', -1)" class="text-gray-400 p-1"><i class="fas fa-minus-circle"></i></button>
+                                </div>
+                            </div>
+                            <!-- Paket Ayam -->
+                            <div class="bg-white p-3 rounded-3xl border-2 border-purple-50 shadow-sm relative flex items-center">
+                                <img src="https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&q=80&w=300" class="w-20 h-20 rounded-2xl object-cover" alt="[Paket Kenyang]">
+                                <div class="ml-4 flex-grow">
+                                    <h4 class="font-bold text-gray-800 text-xs">Paket Kenyang</h4>
+                                    <p class="text-[9px] text-gray-400 italic">Ayam Bakar + Tahu Tempe + Es Teh</p>
+                                    <p class="text-purple-600 font-black text-xs mt-1">Rp 28.000</p>
+                                </div>
+                                <div class="flex flex-col items-center bg-gray-50 rounded-xl p-1">
+                                    <button onclick="updateQty('p_ayam', 1)" class="text-purple-600 p-1"><i class="fas fa-plus-circle"></i></button>
+                                    <span id="qty-p_ayam" class="text-xs font-bold">0</span>
+                                    <button onclick="updateQty('p_ayam', -1)" class="text-gray-400 p-1"><i class="fas fa-minus-circle"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KATEGORI: SEAFOOD -->
+                    <div id="section-seafood" class="menu-section hidden">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&q=80&w=400" alt="[Udang Saus Padang]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Udang Saus Padang</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 25.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('udang', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-udang" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('udang', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KATEGORI: MAKANAN NUSANTARA -->
+                    <div id="section-makanan" class="menu-section hidden">
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Ayam Bakar -->
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <span class="discount-badge">PROMO</span>
+                                    <img src="https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&q=80&w=400" alt="[Ayam Bakar Madu]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Ayam Bakar Madu</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 18.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('ayam_bakar', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-ayam_bakar" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('ayam_bakar', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                            <!-- Sate -->
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&q=80&w=400" alt="[Sate Ayam]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Sate Ayam</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 20.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('sate', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-sate" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('sate', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                            <!-- Gurame -->
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&q=80&w=400" alt="[Gurame Bakar]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Gurame Bakar</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 35.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('gurame', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-gurame" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('gurame', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                            <!-- Lele -->
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&q=80&w=400" alt="[Lele Goreng]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Ikan Lele Goreng</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 15.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('lele', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-lele" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('lele', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KATEGORI: MINUMAN -->
+                    <div id="section-minuman" class="menu-section hidden">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1598007632661-d703770f1a6f?auto=format&fit=crop&q=80&w=400" alt="[Es Campur]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Es Campur</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 12.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('es_campur', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-es_campur" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('es_campur', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm text-center">
+                                <div class="img-container">
+                                    <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&q=80&w=400" alt="[Es Teh]">
+                                </div>
+                                <h4 class="font-bold text-gray-800 text-[11px]">Es Teh Manis</h4>
+                                <p class="text-purple-600 font-bold text-[11px] mb-2">Rp 5.000</p>
+                                <div class="flex items-center justify-between bg-purple-50 rounded-lg p-1">
+                                    <button onclick="updateQty('es_teh', -1)" class="text-purple-400 px-2">-</button>
+                                    <span id="qty-es_teh" class="text-[11px] font-bold">0</span>
+                                    <button onclick="updateQty('es_teh', 1)" class="text-purple-600 px-2">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Checkout & Promo -->
+            <div id="step-3" class="p-8 hidden-step step-transition">
+                <button onclick="goToStep(2)" class="text-purple-600 mb-6 font-bold flex items-center text-xs">
+                    <i class="fas fa-chevron-left mr-2"></i> KEMBALI KE MENU
+                </button>
+                <h2 class="text-xl font-black mb-6 uppercase italic">Ringkasan & Promo</h2>
+                
+                <!-- Voucher Section -->
+                <div class="bg-white p-4 rounded-3xl border-2 border-dashed border-purple-200 mb-8">
+                    <p class="text-[10px] font-bold text-purple-400 uppercase mb-2">Punya Kode Promo?</p>
+                    <div class="flex gap-2">
+                        <input type="text" id="promo-code" placeholder="Contoh: HEMAT20" class="flex-grow bg-gray-50 border border-gray-100 rounded-xl px-4 text-xs font-bold uppercase focus:outline-none focus:border-purple-300">
+                        <button onclick="applyPromo()" class="bg-purple-600 text-white text-[10px] font-black px-4 py-3 rounded-xl uppercase">Gunakan</button>
+                    </div>
+                    <p id="promo-msg" class="text-[8px] mt-2 font-bold"></p>
+                </div>
+
+                <div class="bg-gray-50 rounded-3xl p-6 mb-8">
+                    <div id="summary-items" class="space-y-2 mb-4 border-b border-gray-200 pb-4"></div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-gray-400">Subtotal</span>
+                            <span id="subtotal" class="font-bold">Rp 0</span>
+                        </div>
+                        <div id="discount-row" class="hidden flex justify-between items-center text-xs text-red-500">
+                            <span>Diskon Promo</span>
+                            <span id="discount-val">-Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-xs font-black uppercase">Total Bayar</span>
+                            <span id="summary-total" class="text-xl font-black text-purple-700">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xs font-black uppercase mb-4 italic text-gray-400">Pilih Pembayaran</h3>
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div onclick="selectPayment('GoPay')" id="pay-GoPay" class="payment-card bg-white p-4 rounded-2xl shadow-sm text-center cursor-pointer">
+                        <span class="text-blue-500 font-black text-xl italic block mb-1">GoPay</span>
+                    </div>
+                    <div onclick="selectPayment('DANA')" id="pay-DANA" class="payment-card bg-white p-4 rounded-2xl shadow-sm text-center cursor-pointer">
+                        <span class="text-blue-400 font-black text-xl block mb-1">DANA</span>
+                    </div>
+                    <div onclick="selectPayment('Tunai')" id="pay-Tunai" class="payment-card bg-white p-4 rounded-2xl shadow-sm text-center cursor-pointer">
+                        <i class="fas fa-money-bill-wave text-green-500 text-xl block"></i>
+                        <span class="text-[10px] font-bold uppercase text-gray-400">Kasir</span>
+                    </div>
+                </div>
+
+                <button id="btn-pay-now" onclick="confirmPayment()" disabled class="w-full bg-gray-200 text-gray-400 font-black py-5 rounded-2xl uppercase tracking-widest text-sm transition-all">
+                    Bayar Sekarang
+                </button>
+            </div>
+
+            <!-- STEP 4: Konfirmasi Final -->
+            <div id="step-4" class="p-8 hidden-step step-transition text-center">
+                <div id="qr-container">
+                    <h2 class="text-xl font-black mb-2 uppercase italic" id="payment-title">Pembayaran</h2>
+                    <div class="bg-white p-6 rounded-[3rem] border border-gray-50 shadow-2xl inline-block mb-8 mt-4">
+                        <img id="qr-image" src="" class="w-56 h-56 mx-auto rounded-xl">
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-2xl mb-8">
+                        <p class="text-[10px] text-purple-400 font-bold uppercase mb-1">Meja <span id="final-meja"></span> • Total Tagihan</p>
+                        <p id="payment-total-final" class="text-3xl font-black text-purple-700">Rp 0</p>
+                    </div>
+                </div>
+                <button onclick="showSuccess()" class="w-full purple-gradient text-white font-black py-5 rounded-2xl shadow-xl uppercase tracking-widest text-sm">
+                    Konfirmasi Selesai
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Sticky Footer -->
+        <div id="footer" class="fixed bottom-0 max-w-md w-full bg-white/95 backdrop-blur-xl p-5 border-t border-gray-100 rounded-t-[2.5rem] hidden shadow-2xl z-50">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-[9px] text-gray-400 font-black uppercase">Estimasi Bayar</p>
+                    <p id="footer-total" class="text-xl font-black text-purple-700">Rp 0</p>
+                </div>
+                <button onclick="goToStep(3)" id="btn-checkout" class="bg-gray-200 text-gray-400 px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all">
+                    Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="success" class="fixed inset-0 bg-white z-[100] hidden flex flex-col items-center justify-center p-12 text-center">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-4xl mb-6 shadow-inner">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="text-2xl font-black text-gray-800 mb-2 uppercase">Sukses!</h2>
+            <p class="text-gray-400 text-xs mb-10 leading-relaxed">Pesanan Anda sedang diproses. Mohon tunggu sebentar.</p>
+            <button onclick="location.reload()" class="w-full purple-gradient text-white font-bold py-4 rounded-2xl">Pesan Lagi</button>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedMethod = null;
+        let discountPercent = 0;
+        let cart = {
+            p_seafood: { name: "Paket Seafood Tumpah", price: 45000, qty: 0 },
+            p_ayam: { name: "Paket Kenyang", price: 28000, qty: 0 },
+            udang: { name: "Udang Saus Padang", price: 25000, qty: 0 },
+            ayam_bakar: { name: "Ayam Bakar Madu", price: 18000, qty: 0 },
+            sate: { name: "Sate Ayam", price: 20000, qty: 0 },
+            gurame: { name: "Gurame Bakar", price: 35000, qty: 0 },
+            lele: { name: "Ikan Lele Goreng", price: 15000, qty: 0 },
+            es_campur: { name: "Es Campur", price: 12000, qty: 0 },
+            es_teh: { name: "Es Teh Manis", price: 5000, qty: 0 }
+        };
+
+        function filterMenu(cat) {
+            document.querySelectorAll('.category-pill').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.querySelectorAll('.menu-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${cat}`).classList.remove('hidden');
+        }
+
+        function goToStep(step) {
+            const meja = document.getElementById('input-meja').value;
+            if (step === 2 && !meja) { alert("Nomor meja wajib diisi!"); return; }
+
+            document.querySelectorAll('.step-transition').forEach(el => el.classList.add('hidden-step'));
+            document.getElementById(`step-${step}`).classList.remove('hidden-step');
+
+            const footer = document.getElementById('footer');
+            if (step === 2) {
+                footer.classList.remove('hidden');
+            } else if (step === 3) {
+                footer.classList.add('hidden');
+                updatePaymentSummary();
+            } else {
+                footer.classList.add('hidden');
+            }
+        }
+
+        function updateQty(item, change) {
+            cart[item].qty = Math.max(0, cart[item].qty + change);
+            const el = document.getElementById(`qty-${item}`);
+            if(el) el.innerText = cart[item].qty;
+            
+            const total = calculateTotal();
+            document.getElementById('footer-total').innerText = formatRupiah(total);
+            
+            const btn = document.getElementById('btn-checkout');
+            if (total > 0) {
+                btn.className = "purple-gradient text-white px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg";
+            } else {
+                btn.className = "bg-gray-200 text-gray-400 px-10 py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest";
+            }
+        }
+
+        function calculateTotal() {
+            let subtotal = Object.values(cart).reduce((acc, item) => acc + (item.price * item.qty), 0);
+            return subtotal - (subtotal * (discountPercent / 100));
+        }
+
+        function formatRupiah(num) {
+            return "Rp " + Math.floor(num).toLocaleString('id-ID');
+        }
+
+        function applyPromo() {
+            const code = document.getElementById('promo-code').value.toUpperCase();
+            const msg = document.getElementById('promo-msg');
+            
+            if (code === 'HEMAT20') {
+                discountPercent = 20;
+                msg.innerText = "KODE BERHASIL! Diskon 20% diterapkan.";
+                msg.className = "text-[8px] mt-2 font-bold text-green-500";
+                document.getElementById('discount-row').classList.remove('hidden');
+            } else {
+                discountPercent = 0;
+                msg.innerText = "Kode tidak valid.";
+                msg.className = "text-[8px] mt-2 font-bold text-red-500";
+                document.getElementById('discount-row').classList.add('hidden');
+            }
+            updatePaymentSummary();
+        }
+
+        function selectPayment(method) {
+            selectedMethod = method;
+            document.querySelectorAll('.payment-card').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`pay-${method}`).classList.add('selected');
+            const btn = document.getElementById('btn-pay-now');
+            btn.disabled = false;
+            btn.className = "w-full purple-gradient text-white font-black py-5 rounded-2xl uppercase tracking-widest text-sm shadow-xl";
+        }
+
+        function updatePaymentSummary() {
+            const container = document.getElementById('summary-items');
+            const subtotal = Object.values(cart).reduce((acc, item) => acc + (item.price * item.qty), 0);
+            const discountAmount = subtotal * (discountPercent / 100);
+            const total = subtotal - discountAmount;
+            
+            document.getElementById('subtotal').innerText = formatRupiah(subtotal);
+            document.getElementById('discount-val').innerText = "- " + formatRupiah(discountAmount);
+            document.getElementById('summary-total').innerText = formatRupiah(total);
+            
+            let html = '';
+            Object.values(cart).forEach(item => {
+                if(item.qty > 0) {
+                    html += `<div class="flex justify-between text-[10px] py-1">
+                        <span class="text-gray-500">${item.qty}x ${item.name}</span>
+                        <span class="font-bold text-gray-800">${formatRupiah(item.price * item.qty)}</span>
+                    </div>`;
+                }
+            });
+            container.innerHTML = html || '<p class="text-center text-[10px] text-gray-400">Belum ada pesanan</p>';
+        }
+
+        function confirmPayment() {
+            const total = calculateTotal();
+            const meja = document.getElementById('input-meja').value;
+            goToStep(4);
+            document.getElementById('final-meja').innerText = meja;
+            document.getElementById('payment-total-final').innerText = formatRupiah(total);
+            document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=RESTOKUY-${selectedMethod}-TOTAL${total}`;
+        }
+
+        function showSuccess() {
+            document.getElementById('success').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
